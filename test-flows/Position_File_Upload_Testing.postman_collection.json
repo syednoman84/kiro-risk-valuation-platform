@@ -1,0 +1,538 @@
+{
+  "info": {
+    "_postman_id": "position-upload-collection",
+    "name": "Position File Upload Testing",
+    "description": "Complete testing flow for position file upload with async processing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Get Access Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('access_token', jsonData.access_token);",
+              "    pm.environment.set('token_expires_in', jsonData.expires_in);",
+              "    console.log('Access token obtained successfully');",
+              "    console.log('Token expires in: ' + jsonData.expires_in + ' seconds');",
+              "} else {",
+              "    console.log('Failed to obtain access token');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "position-service"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{keycloak_client_secret}}"
+            },
+            {
+              "key": "username",
+              "value": "{{analyst_username}}"
+            },
+            {
+              "key": "password",
+              "value": "{{analyst_password}}"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://{{keycloak_host}}:{{keycloak_port}}/realms/risk-valuation/protocol/openid-connect/token",
+          "protocol": "http",
+          "host": [
+            "{{keycloak_host}}"
+          ],
+          "port": "{{keycloak_port}}",
+          "path": [
+            "realms",
+            "risk-valuation",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Upload Position File",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 202) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('position_id', jsonData.positionId);",
+              "    pm.environment.set('upload_status', jsonData.status);",
+              "    console.log('Upload initiated successfully');",
+              "    console.log('Position ID: ' + jsonData.positionId);",
+              "    console.log('Status: ' + jsonData.status);",
+              "} else {",
+              "    console.log('Upload failed with status: ' + pm.response.code);",
+              "    console.log(pm.response.text());",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "{{position_file_path}}"
+            },
+            {
+              "key": "name",
+              "value": "Q4_2024_Position_Data",
+              "type": "text"
+            },
+            {
+              "key": "positionDate",
+              "value": "2024-12-31",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/upload",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "upload"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Check Upload Progress",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('upload_status', jsonData.uploadStatus);",
+              "    pm.environment.set('upload_progress', jsonData.uploadProgress);",
+              "    console.log('Upload Status: ' + jsonData.uploadStatus);",
+              "    console.log('Progress: ' + jsonData.uploadProgress + '%');",
+              "    console.log('Loan Count: ' + jsonData.loanCount);",
+              "    console.log('File Size: ' + jsonData.fileSize + ' bytes');",
+              "    ",
+              "    if (jsonData.uploadStatus === 'IN_PROGRESS') {",
+              "        console.log('Upload still in progress, check again in a few seconds');",
+              "    } else if (jsonData.uploadStatus === 'COMPLETED') {",
+              "        console.log('Upload completed successfully!');",
+              "    } else if (jsonData.uploadStatus === 'FAILED') {",
+              "        console.log('Upload failed!');",
+              "    }",
+              "} else {",
+              "    console.log('Failed to check progress: ' + pm.response.code);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Get All Loans from Position",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}/loans",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}",
+            "loans"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Get Specific Loan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}/loans/LOAN001",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}",
+            "loans",
+            "LOAN001"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Get Payment Schedules",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}/payment-schedules",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}",
+            "payment-schedules"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Get Rate Schedules",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}/rate-schedules",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}",
+            "rate-schedules"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Get Validation Errors",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}/validation-errors",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}",
+            "validation-errors"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Get Position Audit Logs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}/audit-logs",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}",
+            "audit-logs"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. List All Positions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions?page=0&size=10",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Mark Position as Used",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}/mark-as-used",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}",
+            "mark-as-used"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Delete Position",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          },
+          {
+            "key": "X-TENANT-ID",
+            "value": "{{tenant_id}}"
+          }
+        ],
+        "url": {
+          "raw": "http://{{position_service_host}}:{{position_service_port}}/api/positions/{{position_id}}",
+          "protocol": "http",
+          "host": [
+            "{{position_service_host}}"
+          ],
+          "port": "{{position_service_port}}",
+          "path": [
+            "api",
+            "positions",
+            "{{position_id}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "keycloak_host",
+      "value": "localhost"
+    },
+    {
+      "key": "keycloak_port",
+      "value": "8180"
+    },
+    {
+      "key": "keycloak_client_secret",
+      "value": ""
+    },
+    {
+      "key": "analyst_username",
+      "value": ""
+    },
+    {
+      "key": "analyst_password",
+      "value": ""
+    },
+    {
+      "key": "position_service_host",
+      "value": "localhost"
+    },
+    {
+      "key": "position_service_port",
+      "value": "8080"
+    },
+    {
+      "key": "tenant_id",
+      "value": ""
+    },
+    {
+      "key": "position_file_path",
+      "value": ""
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "position_id",
+      "value": ""
+    },
+    {
+      "key": "upload_status",
+      "value": ""
+    },
+    {
+      "key": "upload_progress",
+      "value": ""
+    }
+  ]
+}

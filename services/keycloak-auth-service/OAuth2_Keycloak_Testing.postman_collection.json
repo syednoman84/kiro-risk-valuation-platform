@@ -1,0 +1,375 @@
+{
+  "info": {
+    "name": "OAuth2 Keycloak Integration - Complete Testing",
+    "description": "Comprehensive Postman collection for testing OAuth2 flows with Keycloak including authorization code flow, client credentials flow, token validation, service-to-service communication, and RBAC testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authorization Code Flow (User Login)",
+      "item": [
+        {
+          "name": "1.1 Get Authorization Code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/auth?client_id=risk-valuation-frontend&response_type=code&redirect_uri=http://localhost:3000/callback&scope=openid%20profile%20email&state=random_state_123",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "auth"],
+              "query": [
+                {
+                  "key": "client_id",
+                  "value": "risk-valuation-frontend"
+                },
+                {
+                  "key": "response_type",
+                  "value": "code"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "http://localhost:3000/callback"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid profile email"
+                },
+                {
+                  "key": "state",
+                  "value": "random_state_123"
+                }
+              ]
+            },
+            "description": "Step 1: Redirect user to Keycloak login page. User will enter credentials and grant permission. Keycloak will redirect back with authorization code."
+          }
+        },
+        {
+          "name": "1.2 Exchange Authorization Code for Tokens (Admin User)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "risk-valuation-frontend"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "frontend-secret"
+                },
+                {
+                  "key": "code",
+                  "value": "{{authorization_code}}",
+                  "description": "Replace with actual authorization code from step 1.1"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "http://localhost:3000/callback"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "token"]
+            },
+            "description": "Step 2: Exchange authorization code for access and refresh tokens. Save the access_token for use in subsequent requests."
+          }
+        },
+        {
+          "name": "1.3 Decode Access Token (JWT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jwt.io?token={{access_token}}",
+              "protocol": "https",
+              "host": ["jwt.io"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}"
+                }
+              ]
+            },
+            "description": "Decode the JWT token to view claims (tenant_id, roles, user_id, etc.). Use jwt.io or similar tool."
+          }
+        },
+        {
+          "name": "1.4 Refresh Access Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "risk-valuation-frontend"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "frontend-secret"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "refresh_token"
+                },
+                {
+                  "key": "refresh_token",
+                  "value": "{{refresh_token}}",
+                  "description": "Replace with refresh_token from step 1.2"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "token"]
+            },
+            "description": "Refresh the access token using the refresh token. This is used when the access token expires."
+          }
+        },
+        {
+          "name": "1.5 Logout (Revoke Tokens)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/logout?redirect_uri=http://localhost:3000",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "logout"],
+              "query": [
+                {
+                  "key": "redirect_uri",
+                  "value": "http://localhost:3000"
+                }
+              ]
+            },
+            "description": "Logout the user and revoke tokens. Keycloak will redirect to the specified redirect_uri."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Client Credentials Flow (Service-to-Service)",
+      "item": [
+        {
+          "name": "2.1 Get Service Token - Position Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "position-service"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "position-service-secret"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "token"]
+            },
+            "description": "Obtain a service token for Position Service using client credentials flow. Save the access_token for inter-service calls."
+          }
+        },
+        {
+          "name": "2.2 Get Service Token - Assumption Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "assumption-service"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "assumption-service-secret"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "token"]
+            },
+            "description": "Obtain a service token for Assumption Service using client credentials flow."
+          }
+        },
+        {
+          "name": "2.3 Get Service Token - Model Management Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "model-management-service"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "model-management-service-secret"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "token"]
+            },
+            "description": "Obtain a service token for Model Management Service using client credentials flow."
+          }
+        },
+        {
+          "name": "2.4 Get Service Token - Model Execution Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "model-execution-service"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "model-execution-service-secret"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "token"]
+            },
+            "description": "Obtain a service token for Model Execution Service using client credentials flow."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "keycloak_url",
+      "value": "http://localhost:8180",
+      "type": "string"
+    },
+    {
+      "key": "realm",
+      "value": "risk-valuation",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "Access token from authorization code or client credentials flow"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string",
+      "description": "Refresh token from authorization code flow"
+    },
+    {
+      "key": "authorization_code",
+      "value": "",
+      "type": "string",
+      "description": "Authorization code from login redirect"
+    },
+    {
+      "key": "service_token",
+      "value": "",
+      "type": "string",
+      "description": "Service token from client credentials flow"
+    },
+    {
+      "key": "tenant_id",
+      "value": "ABC",
+      "type": "string",
+      "description": "Tenant ID for X-TENANT-ID header"
+    }
+  ]
+}
+

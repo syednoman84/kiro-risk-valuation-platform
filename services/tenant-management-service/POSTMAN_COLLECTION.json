@@ -1,0 +1,484 @@
+{
+  "info": {
+    "_postman_id": "tenant-management-service-collection",
+    "name": "Tenant Management Service API",
+    "description": "Comprehensive Postman collection for testing Tenant Management Service endpoints. Includes tenant CRUD operations, activation/deactivation, and OAuth2 authentication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Get Service Token (Client Credentials)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "client_id",
+                  "value": "tenant-management-service"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "tenant-service-secret"
+                },
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8180",
+              "path": [
+                "realms",
+                "risk-valuation",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            },
+            "description": "Get OAuth2 access token using client credentials flow for service-to-service authentication"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tenant Operations",
+      "item": [
+        {
+          "name": "Create Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"ABC\",\n  \"name\": \"Alpha Beta Company\",\n  \"description\": \"Test tenant for development\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/tenants",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants"
+              ]
+            },
+            "description": "Create a new tenant. Requires TENANT_ADMIN role. Tenant ID must be 3 uppercase letters."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tenant by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/tenants/ABC",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants",
+                "ABC"
+              ]
+            },
+            "description": "Retrieve a specific tenant by ID. Requires ADMIN, ANALYST, or VIEWER role."
+          },
+          "response": []
+        },
+        {
+          "name": "List All Tenants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/tenants?page=0&size=20",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "List all tenants with pagination. Requires ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Tenant",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"ABC\",\n  \"name\": \"Alpha Beta Company Updated\",\n  \"description\": \"Updated description for test tenant\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/tenants/ABC",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants",
+                "ABC"
+              ]
+            },
+            "description": "Update an existing tenant. Requires TENANT_ADMIN role. Tenant ID and schema name cannot be changed."
+          },
+          "response": []
+        },
+        {
+          "name": "Activate Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/tenants/ABC/activate",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants",
+                "ABC",
+                "activate"
+              ]
+            },
+            "description": "Activate a tenant. Sets active status to true. Requires TENANT_ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/tenants/ABC/deactivate",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants",
+                "ABC",
+                "deactivate"
+              ]
+            },
+            "description": "Deactivate a tenant. Sets active status to false. Requires TENANT_ADMIN role."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Tenant",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/tenants/ABC",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants",
+                "ABC"
+              ]
+            },
+            "description": "Delete a tenant and clean up its schema. Requires TENANT_ADMIN role. This operation cannot be undone."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health & Status",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/actuator/health",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Check the health status of the Tenant Management Service"
+          },
+          "response": []
+        },
+        {
+          "name": "Service Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/actuator/info",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "actuator",
+                "info"
+              ]
+            },
+            "description": "Get information about the Tenant Management Service"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "Create Tenant - Invalid Tenant ID (too short)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"AB\",\n  \"name\": \"Invalid Tenant\",\n  \"description\": \"This should fail\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/tenants",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants"
+              ]
+            },
+            "description": "Test error handling for invalid tenant ID format (must be exactly 3 uppercase letters)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Tenant - Duplicate ID",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"ABC\",\n  \"name\": \"Duplicate Tenant\",\n  \"description\": \"This should fail if ABC already exists\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/tenants",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants"
+              ]
+            },
+            "description": "Test error handling for duplicate tenant ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tenant - Not Found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/tenants/XYZ",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants",
+                "XYZ"
+              ]
+            },
+            "description": "Test error handling when tenant does not exist"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Tenant - Missing Authorization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"DEF\",\n  \"name\": \"Unauthorized Tenant\",\n  \"description\": \"This should fail without token\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/tenants",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "tenants"
+              ]
+            },
+            "description": "Test error handling when authorization token is missing"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "OAuth2 access token from Keycloak. Get this from the 'Get Service Token' request."
+    },
+    {
+      "key": "base_url",
+      "value": "http://localhost:8081",
+      "type": "string",
+      "description": "Base URL for Tenant Management Service"
+    },
+    {
+      "key": "keycloak_url",
+      "value": "http://localhost:8180",
+      "type": "string",
+      "description": "Keycloak server URL"
+    },
+    {
+      "key": "tenant_id",
+      "value": "ABC",
+      "type": "string",
+      "description": "Tenant ID for testing (must be 3 uppercase letters)"
+    }
+  ]
+}

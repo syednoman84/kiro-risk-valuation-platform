@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: position-management-service
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/risk-valuation
+          jwk-set-uri: http://localhost:8180/realms/risk-valuation/protocol/openid-connect/certs
+  kafka:
+    enabled: true
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: position-service-test
+      auto-offset-reset: earliest
+      max-poll-records: 100
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: WARN
+    com.riskvaluation: DEBUG
+
+# Tenant Management Service Configuration
+tenant-service:
+  url: http://localhost:8081
+
+# Kafka Connection Resilience Configuration
+kafka:
+  retry:
+    max-attempts: 3
+    initial-interval-ms: 100
+    max-interval-ms: 1000
+    multiplier: 2.0
+  connection:
+    session-timeout-ms: 30000
+    heartbeat-interval-ms: 10000
+    request-timeout-ms: 40000
+  tenant-events:
+    topic: tenant-events
+    consumer-group: position-service-test
+
+# Event Processing Configuration (Test Overrides)
+event-processing:
+  max-retries: 2
+  initial-backoff-ms: 100
+  max-backoff-ms: 1000
+  backoff-multiplier: 2.0
+
+# Tenant Cache Configuration (Test Overrides)
+tenant-cache:
+  enabled: true
+  ttl-minutes: 5
+  initial-capacity: 50
+
+# Retroactive Initialization Configuration (Test Overrides)
+retroactive-initialization:
+  enabled: false
+  batch-size: 5
+  delay-between-batches-ms: 10

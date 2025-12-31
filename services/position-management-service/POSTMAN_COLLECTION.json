@@ -1,0 +1,714 @@
+{
+  "info": {
+    "name": "Position Management Service - Complete API",
+    "description": "Complete API collection for Position Management Service with JWT authentication and schema-per-tenant multi-tenancy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Tenant Management",
+      "item": [
+        {
+          "name": "Create Tenant ABC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"ABC\",\n  \"name\": \"Acme Corporation\",\n  \"description\": \"Main tenant for Acme\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants"]
+            }
+          }
+        },
+        {
+          "name": "Create Tenant XYZ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"XYZ\",\n  \"name\": \"XYZ Bank\",\n  \"description\": \"Banking tenant\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants"]
+            }
+          }
+        },
+        {
+          "name": "Get Tenant ABC",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants/ABC",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants", "ABC"]
+            }
+          }
+        },
+        {
+          "name": "Get Tenant XYZ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants/XYZ",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants", "XYZ"]
+            }
+          }
+        },
+        {
+          "name": "Delete Tenant ABC",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants/ABC",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants", "ABC"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Generate Token - ABC Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-1\",\n  \"username\": \"alice\",\n  \"tenantId\": \"ABC\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "token"]
+            }
+          }
+        },
+        {
+          "name": "Generate Token - XYZ Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-2\",\n  \"username\": \"bob\",\n  \"tenantId\": \"XYZ\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "token"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Position Management",
+      "item": [
+        {
+          "name": "Upload Position",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/positions/upload",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "upload"]
+            }
+          }
+        },
+        {
+          "name": "List Positions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions?page=0&size=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Position by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Search Positions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/search?name=test&page=0&size=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "search"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "test"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Position",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Position Name\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Mark Position as Used",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/mark-as-used",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "mark-as-used"]
+            }
+          }
+        },
+        {
+          "name": "Mark Position as Unused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/mark-as-unused",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "mark-as-unused"]
+            }
+          }
+        },
+        {
+          "name": "Delete Position",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Position Data",
+      "item": [
+        {
+          "name": "Get Loans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/loans?page=0&size=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "loans"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Loan by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/loans/{{loan_id}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "loans", "{{loan_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Payment Schedules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/payment-schedules",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "payment-schedules"]
+            }
+          }
+        },
+        {
+          "name": "Get Custom Fields",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/custom-fields",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "custom-fields"]
+            }
+          }
+        },
+        {
+          "name": "Get Rate Schedules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/rate-schedules",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "rate-schedules"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "Get Position Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/{{position_id}}/audit-logs?page=0&size=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "{{position_id}}", "audit-logs"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get User Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/audit-logs/user/user-1?page=0&size=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "audit-logs", "user", "user-1"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Audit Logs by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_abc}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions/audit-logs/date-range?startDate=2025-01-01&endDate=2025-12-31&page=0&size=10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions", "audit-logs", "date-range"],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-12-31"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "Invalid Tenant ID (Too Long)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"ABCD\",\n  \"name\": \"Invalid Tenant\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants"]
+            }
+          }
+        },
+        {
+          "name": "Duplicate Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"ABC\",\n  \"name\": \"Duplicate Tenant\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants"]
+            }
+          }
+        },
+        {
+          "name": "Token for Non-Existent Tenant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-3\",\n  \"username\": \"charlie\",\n  \"tenantId\": \"ZZZ\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/auth/token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "token"]
+            }
+          }
+        },
+        {
+          "name": "Get Non-Existent Tenant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/tenants/ZZZ",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "tenants", "ZZZ"]
+            }
+          }
+        },
+        {
+          "name": "Access Protected Endpoint Without Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health & Status",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "actuator", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "token_abc",
+      "value": "",
+      "type": "string",
+      "description": "JWT token for ABC tenant"
+    },
+    {
+      "key": "token_xyz",
+      "value": "",
+      "type": "string",
+      "description": "JWT token for XYZ tenant"
+    },
+    {
+      "key": "position_id",
+      "value": "",
+      "type": "string",
+      "description": "Position ID from upload response"
+    },
+    {
+      "key": "loan_id",
+      "value": "",
+      "type": "string",
+      "description": "Loan ID from get loans response"
+    }
+  ]
+}

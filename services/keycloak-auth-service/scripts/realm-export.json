@@ -1,0 +1,420 @@
+{
+  "realm": "risk-valuation",
+  "enabled": true,
+  "displayName": "Risk Valuation Platform",
+  "displayNameHtml": "<b>Risk Valuation Platform</b>",
+  "accessTokenLifespan": 3600,
+  "offlineSessionIdleTimeout": 2592000,
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Full platform access, user management",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "analyst",
+        "description": "Can create and run models",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "viewer",
+        "description": "Read-only access to results",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "tenant_admin",
+        "description": "Tenant management administrator",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "tenant-management-service",
+      "name": "Tenant Management Service",
+      "description": "Service account for Tenant Management Service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "tenant-management-service-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "service_name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.value": "tenant-management-service",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "service_name"
+          }
+        },
+        {
+          "name": "realm_roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "roles",
+            "multivalued": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "position-service",
+      "name": "Position Management Service",
+      "description": "Service account for Position Management Service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "position-service-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "service_name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.value": "position-service",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "service_name"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "assumption-service",
+      "name": "Assumption Management Service",
+      "description": "Service account for Assumption Management Service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "assumption-service-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "service_name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.value": "assumption-service",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "service_name"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "model-management-service",
+      "name": "Model Management Service",
+      "description": "Service account for Model Management Service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "model-management-service-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "service_name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.value": "model-management-service",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "service_name"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "model-execution-service",
+      "name": "Model Execution Service",
+      "description": "Service account for Model Execution Service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "model-execution-service-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "service_name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.value": "model-execution-service",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "service_name"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "risk-valuation-frontend",
+      "name": "Risk Valuation Frontend",
+      "description": "React frontend for Risk Valuation Platform",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "frontend-secret",
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:3000/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "tenant_id",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "tenant_id"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "roles",
+            "multivalued": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@example.com",
+      "firstName": "Admin",
+      "lastName": "User",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin_password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin",
+        "tenant_admin"
+      ],
+      "clientRoles": {
+        "position-service": [
+          "position:create",
+          "position:read",
+          "position:update",
+          "position:delete",
+          "position:upload",
+          "position:export",
+          "position:archive"
+        ],
+        "assumption-service": [
+          "assumption:create",
+          "assumption:read",
+          "assumption:update",
+          "assumption:delete",
+          "assumption:manage"
+        ],
+        "model-management-service": [
+          "model:create",
+          "model:read",
+          "model:update",
+          "model:delete",
+          "model:execute",
+          "model:manage_versions",
+          "model:publish"
+        ],
+        "model-execution-service": [
+          "execution:create",
+          "execution:read",
+          "execution:update",
+          "execution:delete",
+          "execution:view_results",
+          "execution:export"
+        ]
+      },
+      "attributes": {
+        "tenant_id": "ABC"
+      }
+    },
+    {
+      "username": "analyst",
+      "enabled": true,
+      "email": "analyst@example.com",
+      "firstName": "Analyst",
+      "lastName": "User",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "analyst_password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "analyst"
+      ],
+      "clientRoles": {
+        "position-service": [
+          "position:create",
+          "position:read",
+          "position:update",
+          "position:upload",
+          "position:export"
+        ],
+        "assumption-service": [
+          "assumption:create",
+          "assumption:read",
+          "assumption:update",
+          "assumption:manage"
+        ],
+        "model-management-service": [
+          "model:create",
+          "model:read",
+          "model:update",
+          "model:execute",
+          "model:manage_versions"
+        ],
+        "model-execution-service": [
+          "execution:create",
+          "execution:read",
+          "execution:view_results"
+        ]
+      },
+      "attributes": {
+        "tenant_id": "ABC"
+      }
+    },
+    {
+      "username": "viewer",
+      "enabled": true,
+      "email": "viewer@example.com",
+      "firstName": "Viewer",
+      "lastName": "User",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "viewer_password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "viewer"
+      ],
+      "clientRoles": {
+        "position-service": [
+          "position:read",
+          "position:export"
+        ],
+        "assumption-service": [
+          "assumption:read"
+        ],
+        "model-management-service": [
+          "model:read"
+        ],
+        "model-execution-service": [
+          "execution:read",
+          "execution:view_results"
+        ]
+      },
+      "attributes": {
+        "tenant_id": "ABC"
+      }
+    }
+  ]
+}

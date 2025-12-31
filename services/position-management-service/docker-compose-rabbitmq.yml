@@ -1,0 +1,49 @@
+# Optional: Use this file to add RabbitMQ to your setup
+# Command: docker-compose -f docker-compose.yml -f docker-compose-rabbitmq.yml up -d
+
+version: '3.8'
+
+services:
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: position-service-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "5672:5672"      # AMQP port
+      - "15672:15672"    # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - position-network
+
+volumes:
+  rabbitmq_data:
+    driver: local
+
+networks:
+  position-network:
+    driver: bridge
+    external: true
+
+# To use RabbitMQ, update your .env file:
+# UPLOAD_QUEUE_PROVIDER=rabbitmq
+# RABBITMQ_USER=guest
+# RABBITMQ_PASSWORD=guest
+# SPRING_RABBITMQ_HOST=rabbitmq
+# SPRING_RABBITMQ_PORT=5672
+# SPRING_RABBITMQ_USERNAME=guest
+# SPRING_RABBITMQ_PASSWORD=guest
+#
+# Then add these to position-service environment in docker-compose.yml:
+# SPRING_RABBITMQ_HOST: rabbitmq
+# SPRING_RABBITMQ_PORT: 5672
+# SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-guest}
+# SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}

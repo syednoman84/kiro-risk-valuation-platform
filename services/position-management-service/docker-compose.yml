@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: position-service-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${DB_NAME:-position_service}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - position-network
+
+  # Spring Boot Application
+  # position-service:
+  #   image: maven:3.9-eclipse-temurin-17
+  #   container_name: position-service-app
+  #   working_dir: /app
+  #   environment:
+  #     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-position_service}
+  #     SPRING_DATASOURCE_USERNAME: ${DB_USER:-position_user}
+  #     SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-position_password}
+  #     SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  #     UPLOAD_QUEUE_PROVIDER: database
+  #     UPLOAD_QUEUE_DATABASE_BATCH_SIZE: 10
+  #     UPLOAD_QUEUE_DATABASE_POLL_INTERVAL_MS: 1000
+  #     UPLOAD_QUEUE_DATABASE_MAX_RETRIES: 3
+  #     STORAGE_KEEP_ORIGINAL_FILES: "true"
+  #     STORAGE_BACKEND_TYPE: LOCAL
+  #     STORAGE_LOCAL_BASE_PATH: /app/uploads
+  #     LOGGING_LEVEL_ROOT: INFO
+  #     LOGGING_LEVEL_COM_POSITION_SERVICE: DEBUG
+  #     # Tenant Management Service Configuration
+  #     TENANT_SERVICE_URL: ${TENANT_SERVICE_URL:-http://tenant-service:8081}
+  #     # Inter-Service Communication Configuration
+  #     INTER_SERVICE_CLIENT_ID: ${INTER_SERVICE_CLIENT_ID:-position-service}
+  #     INTER_SERVICE_CLIENT_SECRET: ${INTER_SERVICE_CLIENT_SECRET:}
+  #     KEYCLOAK_TOKEN_URL: ${KEYCLOAK_TOKEN_URL:-http://keycloak:8180/realms/risk-valuation/protocol/openid-connect/token}
+  #     # Kafka Configuration for Event Consumption
+  #     KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+  #     KAFKA_ENABLED: ${KAFKA_ENABLED:-true}
+  #     KAFKA_CONSUMER_GROUP: ${KAFKA_CONSUMER_GROUP:-position-service}
+  #     KAFKA_AUTO_OFFSET_RESET: ${KAFKA_AUTO_OFFSET_RESET:-earliest}
+  #     KAFKA_TENANT_EVENTS_TOPIC: ${KAFKA_TENANT_EVENTS_TOPIC:-tenant-events}
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./:/app
+  #     - ~/.m2:/root/.m2
+  #     - ./uploads:/app/uploads
+  #     - ./logs:/app/logs
+  #   networks:
+  #     - position-network
+  #   command: >
+  #     sh -c "mvn clean spring-boot:run"
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  position-network:
+    driver: bridge

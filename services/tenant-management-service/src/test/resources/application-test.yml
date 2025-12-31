@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: tenant-management-service-test
+  
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+    show-sql: false
+  
+  flyway:
+    enabled: false
+  
+  h2:
+    console:
+      enabled: false
+  
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration
+  
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/riskvaluation
+          jwk-set-uri: http://localhost:8080/realms/riskvaluation/protocol/openid-connect/certs
+
+server:
+  port: 0
+
+logging:
+  level:
+    root: WARN
+    com.riskvaluation: DEBUG
+    org.springframework.security: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+tenant-service:
+  keycloak:
+    realm: riskvaluation
+    client-id: tenant-management-service
+    client-secret: test-secret
+  
+  database:
+    schema-prefix: tenant_

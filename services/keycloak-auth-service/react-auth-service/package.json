@@ -1,0 +1,29 @@
+{
+  "name": "@risk-valuation/react-auth-service",
+  "version": "1.0.0",
+  "description": "React authentication service for OAuth2 Keycloak integration",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest",
+    "test:run": "vitest --run",
+    "lint": "eslint src/**/*.ts src/**/*.tsx"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "jwt-decode": "^4.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^14.0.0",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "jsdom": "^27.3.0",
+    "react": "^18.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0"
+  }
+}

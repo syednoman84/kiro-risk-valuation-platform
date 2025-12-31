@@ -1,0 +1,733 @@
+{
+  "info": {
+    "name": "OAuth2 Keycloak - Advanced Testing (Token Validation & RBAC)",
+    "description": "Advanced Postman collection for testing token validation, service-to-service communication, and RBAC enforcement",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "3. Token Validation Examples",
+      "item": [
+        {
+          "name": "3.1 Get Keycloak Public Key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/certs",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "certs"]
+            },
+            "description": "Get Keycloak's public key for verifying token signatures. Use this key to validate tokens offline."
+          }
+        },
+        {
+          "name": "3.2 Validate Token with Keycloak",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "description": "Replace with actual access token"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token/introspect",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8180",
+              "path": ["realms", "risk-valuation", "protocol", "openid-connect", "token", "introspect"]
+            },
+            "description": "Introspect a token to validate it and get token details. Returns token metadata including expiration, scopes, and claims."
+          }
+        },
+        {
+          "name": "3.3 Decode Token Claims (Manual)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jwt.io?token={{access_token}}",
+              "protocol": "https",
+              "host": ["jwt.io"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}"
+                }
+              ]
+            },
+            "description": "Decode JWT token to view all claims. Use jwt.io or similar tool. Shows: sub, preferred_username, email, tenant_id, roles, iat, exp, iss, aud."
+          }
+        },
+        {
+          "name": "3.4 Verify Token Not Expired",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/auth/verify-token",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "auth", "verify-token"]
+            },
+            "description": "Call a protected endpoint to verify token is valid and not expired. If token is expired, will return 401 Unauthorized."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Service-to-Service Communication",
+      "item": [
+        {
+          "name": "4.1 Position Service calls Assumption Service",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{service_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://assumption-service:8080/api/assumptions",
+              "protocol": "http",
+              "host": ["assumption-service"],
+              "port": "8080",
+              "path": ["api", "assumptions"]
+            },
+            "description": "Position Service calls Assumption Service with service token and tenant context. Both headers are required for proper authentication and data isolation."
+          }
+        },
+        {
+          "name": "4.2 Position Service calls Model Management Service",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{service_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://model-management-service:8080/api/models",
+              "protocol": "http",
+              "host": ["model-management-service"],
+              "port": "8080",
+              "path": ["api", "models"]
+            },
+            "description": "Position Service calls Model Management Service with service token and tenant context."
+          }
+        },
+        {
+          "name": "4.3 Model Management Service calls Model Execution Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{service_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"modelId\": \"model-123\",\n  \"parameters\": {\n    \"scenario\": \"base_case\"\n  }\n}"
+            },
+            "url": {
+              "raw": "http://model-execution-service:8080/api/executions",
+              "protocol": "http",
+              "host": ["model-execution-service"],
+              "port": "8080",
+              "path": ["api", "executions"]
+            },
+            "description": "Model Management Service calls Model Execution Service to execute a model. Includes service token, tenant context, and request body."
+          }
+        },
+        {
+          "name": "4.4 Service Call with Tenant Context Propagation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{service_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "ABC"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions?tenant=ABC",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"],
+              "query": [
+                {
+                  "key": "tenant",
+                  "value": "ABC"
+                }
+              ]
+            },
+            "description": "Example of service-to-service call with explicit tenant context. The X-TENANT-ID header ensures data is isolated to the specified tenant."
+          }
+        },
+        {
+          "name": "4.5 Service Call - Missing Authorization Header (Error)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test error case: Missing Authorization header. Expected response: 401 Unauthorized."
+          }
+        },
+        {
+          "name": "4.6 Service Call - Missing Tenant Context (Error)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{service_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test error case: Missing X-TENANT-ID header. Expected response: 400 Bad Request."
+          }
+        },
+        {
+          "name": "4.7 Service Call - Invalid Tenant ID Format (Error)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{service_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "ABCD"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test error case: Invalid tenant ID format (4 letters instead of 3). Expected response: 400 Bad Request."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. RBAC Testing",
+      "item": [
+        {
+          "name": "5.1 Admin User - Access Admin Endpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "users"]
+            },
+            "description": "Admin user accessing admin endpoint. Expected: 200 OK. Admin role has permission to access user management endpoints."
+          }
+        },
+        {
+          "name": "5.2 Analyst User - Access Admin Endpoint (Forbidden)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/admin/users",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "users"]
+            },
+            "description": "Analyst user attempting to access admin endpoint. Expected: 403 Forbidden. Analyst role lacks permission."
+          }
+        },
+        {
+          "name": "5.3 Analyst User - Create Model",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Model\",\n  \"description\": \"Test model for RBAC\",\n  \"type\": \"valuation\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/models",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "models"]
+            },
+            "description": "Analyst user creating a model. Expected: 201 Created. Analyst role has permission to create models."
+          }
+        },
+        {
+          "name": "5.4 Viewer User - Create Model (Forbidden)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{viewer_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Model\",\n  \"description\": \"Test model for RBAC\",\n  \"type\": \"valuation\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/models",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "models"]
+            },
+            "description": "Viewer user attempting to create a model. Expected: 403 Forbidden. Viewer role is read-only."
+          }
+        },
+        {
+          "name": "5.5 Viewer User - View Results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{viewer_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/results",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "results"]
+            },
+            "description": "Viewer user viewing results. Expected: 200 OK. Viewer role has read-only access to results."
+          }
+        },
+        {
+          "name": "5.6 Admin User - Assign Role to User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-123\",\n  \"role\": \"analyst\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/users/user-123/roles",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "users", "user-123", "roles"]
+            },
+            "description": "Admin user assigning a role to another user. Expected: 200 OK. Only admin role can assign roles."
+          }
+        },
+        {
+          "name": "5.7 Analyst User - Assign Role (Forbidden)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-123\",\n  \"role\": \"analyst\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/admin/users/user-123/roles",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "admin", "users", "user-123", "roles"]
+            },
+            "description": "Analyst user attempting to assign a role. Expected: 403 Forbidden. Only admin role can assign roles."
+          }
+        },
+        {
+          "name": "5.8 Check User Roles from Token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "https://jwt.io?token={{access_token}}",
+              "protocol": "https",
+              "host": ["jwt.io"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}"
+                }
+              ]
+            },
+            "description": "Decode token to view assigned roles. Look for 'roles' claim in the token payload."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Error Scenarios",
+      "item": [
+        {
+          "name": "6.1 Missing Authorization Header",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test: Missing Authorization header. Expected: 401 Unauthorized."
+          }
+        },
+        {
+          "name": "6.2 Invalid Token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid_token_12345"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test: Invalid token format. Expected: 401 Unauthorized."
+          }
+        },
+        {
+          "name": "6.3 Expired Token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{expired_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test: Expired token. Expected: 401 Unauthorized. Use refresh token to get new token."
+          }
+        },
+        {
+          "name": "6.4 Missing Tenant Context",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test: Missing X-TENANT-ID header. Expected: 400 Bad Request."
+          }
+        },
+        {
+          "name": "6.5 Invalid Tenant ID Format",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "ABCD"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test: Invalid tenant ID format (4 letters instead of 3). Expected: 400 Bad Request."
+          }
+        },
+        {
+          "name": "6.6 Tenant Mismatch",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "XYZ"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/positions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "positions"]
+            },
+            "description": "Test: Tenant mismatch (token has tenant ABC, header has XYZ). Expected: 403 Forbidden."
+          }
+        },
+        {
+          "name": "6.7 Insufficient Permissions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{viewer_token}}"
+              },
+              {
+                "key": "X-TENANT-ID",
+                "value": "{{tenant_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Model\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/models",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "models"]
+            },
+            "description": "Test: Viewer user attempting to create model. Expected: 403 Forbidden."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "keycloak_url",
+      "value": "http://localhost:8180",
+      "type": "string"
+    },
+    {
+      "key": "realm",
+      "value": "risk-valuation",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "Current user access token"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string",
+      "description": "Admin user access token"
+    },
+    {
+      "key": "analyst_token",
+      "value": "",
+      "type": "string",
+      "description": "Analyst user access token"
+    },
+    {
+      "key": "viewer_token",
+      "value": "",
+      "type": "string",
+      "description": "Viewer user access token"
+    },
+    {
+      "key": "service_token",
+      "value": "",
+      "type": "string",
+      "description": "Service account token"
+    },
+    {
+      "key": "expired_token",
+      "value": "",
+      "type": "string",
+      "description": "Expired token for testing error scenarios"
+    },
+    {
+      "key": "tenant_id",
+      "value": "ABC",
+      "type": "string",
+      "description": "Tenant ID for X-TENANT-ID header"
+    }
+  ]
+}

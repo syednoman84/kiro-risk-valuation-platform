@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: tenant-management-service
+  
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:tenant_management}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+    show-sql: false
+  
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/risk-valuation}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/risk-valuation/protocol/openid-connect/certs}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      retries: 3
+      properties:
+        linger.ms: 10
+        enable.idempotence: true
+    consumer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      group-id: tenant-management-service
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 100
+    listener:
+      ack-mode: manual_immediate
+      concurrency: 3
+
+server:
+  port: 8081
+  servlet:
+    context-path: /
+
+logging:
+  level:
+    root: INFO
+    com.riskvaluation: DEBUG
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Tenant Management Service Configuration
+tenant-service:
+  keycloak:
+    realm: risk-valuation
+    client-id: tenant-management-service
+    client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+  
+  database:
+    schema-prefix: tenant_
+
+# Event Configuration
+app:
+  kafka:
+    topics:
+      tenant-created: tenant.created
+      tenant-updated: tenant.updated
+      tenant-deleted: tenant.deleted
+      tenant-activated: tenant.activated
+      tenant-deactivated: tenant.deactivated
+      dlq: tenant.events.dlq
+  
+  events:
+    retry:
+      max-attempts: 3
+      initial-delay-ms: 100
+      max-delay-ms: 10000
+      multiplier: 2.0
+    
+    store:
+      retention-days: 365
+      batch-size: 100

@@ -1,0 +1,265 @@
+spring:
+  application:
+    name: position-management-service
+  
+  main:
+    allow-bean-definition-overriding: true
+  
+  # OAuth2 Resource Server Configuration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keycloak token validation endpoint
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/risk-valuation}
+          # JWK Set URI for token signature validation
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/risk-valuation/protocol/openid-connect/certs}
+  
+  # Database Configuration
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:position_service}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA/Hibernate Configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+          fetch_size: 50
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        # Query optimization
+        generate_statistics: false
+        use_query_cache: true
+        use_second_level_cache: false
+        # Connection pooling optimization
+        connection:
+          provider_class: org.hibernate.hikaricp.internal.HikariCPConnectionProvider
+    show-sql: false
+    open-in-view: false
+
+  # Task Scheduling Configuration
+  task:
+    scheduling:
+      pool:
+        size: 10
+      thread-name-prefix: position-scheduler-
+      shutdown:
+        await-termination: true
+        await-termination-period: 60s
+
+  # Optional: RabbitMQ Configuration (disabled by default)
+  rabbitmq:
+    enabled: false
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+  # Kafka Configuration
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:position-service}
+      auto-offset-reset: ${KAFKA_AUTO_OFFSET_RESET:earliest}
+      max-poll-records: ${KAFKA_MAX_POLL_RECORDS:100}
+    producer:
+      acks: all
+      retries: 3
+      batch-size: 16384
+      linger-ms: 10
+
+# Kafka Topic Configuration
+kafka:
+  topics:
+    tenant-created: ${KAFKA_TOPIC_TENANT_CREATED:tenant.created}
+    tenant-updated: ${KAFKA_TOPIC_TENANT_UPDATED:tenant.updated}
+    tenant-deleted: ${KAFKA_TOPIC_TENANT_DELETED:tenant.deleted}
+    tenant-activated: ${KAFKA_TOPIC_TENANT_ACTIVATED:tenant.activated}
+    tenant-deactivated: ${KAFKA_TOPIC_TENANT_DEACTIVATED:tenant.deactivated}
+  consumer-group: ${KAFKA_CONSUMER_GROUP:position-service}
+  retry:
+    max-attempts: ${KAFKA_RETRY_MAX_ATTEMPTS:3}
+    initial-interval-ms: ${KAFKA_RETRY_INITIAL_INTERVAL_MS:1000}
+    max-interval-ms: ${KAFKA_RETRY_MAX_INTERVAL_MS:30000}
+    multiplier: ${KAFKA_RETRY_MULTIPLIER:2.0}
+  connection:
+    session-timeout-ms: ${KAFKA_CONNECTION_SESSION_TIMEOUT_MS:30000}
+    heartbeat-interval-ms: ${KAFKA_CONNECTION_HEARTBEAT_INTERVAL_MS:10000}
+    request-timeout-ms: ${KAFKA_CONNECTION_REQUEST_TIMEOUT_MS:40000}
+
+# Event Processing Configuration
+event-processing:
+  max-retries: ${EVENT_PROCESSING_MAX_RETRIES:3}
+  initial-backoff-ms: ${EVENT_PROCESSING_INITIAL_BACKOFF_MS:1000}
+  max-backoff-ms: ${EVENT_PROCESSING_MAX_BACKOFF_MS:30000}
+  backoff-multiplier: ${EVENT_PROCESSING_BACKOFF_MULTIPLIER:2.0}
+
+# Tenant Cache Configuration
+tenant-cache:
+  enabled: ${TENANT_CACHE_ENABLED:true}
+  ttl-minutes: ${TENANT_CACHE_TTL_MINUTES:60}
+  initial-capacity: ${TENANT_CACHE_INITIAL_CAPACITY:100}
+
+# Retroactive Initialization Configuration
+retroactive-initialization:
+  enabled: ${RETROACTIVE_INITIALIZATION_ENABLED:true}
+  batch-size: ${RETROACTIVE_INITIALIZATION_BATCH_SIZE:10}
+  delay-between-batches-ms: ${RETROACTIVE_INITIALIZATION_DELAY_BETWEEN_BATCHES_MS:100}
+
+# Server Configuration
+server:
+  port: 8080
+  compression:
+    enabled: true
+    min-response-size: 1024
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.riskvaluation: INFO
+    org.springframework.web: INFO
+    org.springframework.data: INFO
+    org.hibernate.SQL: INFO
+    org.hibernate.type.descriptor.sql.BasicBinder: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/position-service.log
+    max-size: 10MB
+    max-history: 30
+    total-size-cap: 1GB
+
+# File Storage Configuration
+storage:
+  # Options: local, s3, azure
+  backend: ${STORAGE_BACKEND:local}
+  
+  # Local storage configuration
+  local:
+    base-path: ${LOCAL_STORAGE_PATH:./data/positions}
+    keep-original-files: ${KEEP_ORIGINAL_FILES:true}
+  
+  # S3 storage configuration (optional)
+  s3:
+    enabled: false
+    bucket: ${S3_BUCKET:position-files}
+    region: ${S3_REGION:us-east-1}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+  
+  # Azure storage configuration (optional)
+  azure:
+    enabled: false
+    container: ${AZURE_CONTAINER:position-files}
+    connection-string: ${AZURE_STORAGE_CONNECTION_STRING:}
+
+# Upload Queue Configuration
+upload:
+  queue:
+    # Options: database, rabbitmq, kafka
+    provider: ${UPLOAD_QUEUE_PROVIDER:database}
+    
+    # Database queue configuration
+    database:
+      poll-interval-ms: 1000
+      batch-size: 10
+    
+    # RabbitMQ queue configuration (optional)
+    rabbitmq:
+      enabled: false
+      queue-name: position-uploads
+      exchange-name: position-exchange
+      routing-key: position.upload
+    
+    # Kafka queue configuration (optional)
+    kafka:
+      enabled: false
+      topic: position-uploads
+      consumer-group: position-service
+
+# Async Upload Processing Configuration
+async:
+  upload:
+    enabled: true
+    thread-pool-size: ${ASYNC_THREAD_POOL_SIZE:5}
+    queue-capacity: 100
+    keep-alive-seconds: 60
+    max-retries: 3
+    retry-delay-ms: 5000
+    temp-file-location: ${TEMP_FILE_LOCATION:./temp}
+    cleanup-temp-files: true
+
+# Audit Logging Configuration
+audit:
+  logging:
+    enabled: true
+    async: true
+    retention-days: 730  # 2 years
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-change-this-in-production-with-at-least-256-bits}
+  expiration: ${JWT_EXPIRATION:86400000}  # 24 hours in milliseconds
+
+# Inter-Service Communication Configuration
+inter-service:
+  client-id: ${INTER_SERVICE_CLIENT_ID:position-service}
+  client-secret: ${INTER_SERVICE_CLIENT_SECRET:}
+  keycloak-token-url: ${KEYCLOAK_TOKEN_URL:http://localhost:8180/realms/risk-valuation/protocol/openid-connect/token}
+  retry:
+    max-attempts: 3
+    initial-delay-ms: 100
+    max-delay-ms: 5000
+    multiplier: 2.0
+
+# Audit Logging Service Configuration
+audit-logging-service:
+  enabled: ${AUDIT_LOGGING_SERVICE_ENABLED:true}
+  # Endpoint for audit logging service (inter-service communication)
+  endpoint: ${AUDIT_LOGGING_SERVICE_ENDPOINT:http://localhost:8081/api/audit-logs}
+  # Timeout for audit logging requests (milliseconds)
+  timeout-ms: ${AUDIT_LOGGING_SERVICE_TIMEOUT_MS:5000}
+  # Whether to fail the request if audit logging fails
+  fail-on-error: ${AUDIT_LOGGING_SERVICE_FAIL_ON_ERROR:false}
+
+# Tenant Management Service Configuration
+tenant-service:
+  url: ${TENANT_SERVICE_URL:http://localhost:8081}
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        event.processing.latency: true
+      slo:
+        event.processing.latency: 100ms,500ms,1s,5s
